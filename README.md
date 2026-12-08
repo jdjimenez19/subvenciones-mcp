@@ -1,6 +1,6 @@
 # Subvenciones MCP · Accounting Spain
 
-Servidor MCP de solo lectura para consultar convocatorias de subvenciones de España desde Codex, OpenClaw y otros clientes compatibles con stdio. Consulta la BDNS a través de la API pública del [buscador de Accounting Spain](https://www.accountingspain.com/subvenciones/). Cada resultado enlaza a la ficha oficial. Requiere conexión a internet y [uv](https://docs.astral.sh/uv/). No requiere cuenta ni clave de API.
+Servidor MCP de solo lectura para consultar convocatorias de subvenciones de España desde Codex, OpenClaw y otros clientes compatibles con stdio. Consulta la BDNS a través de la API pública del [buscador de Accounting Spain](https://www.accountingspain.com/subvenciones/). Cada resultado enlaza a la ficha oficial. Requiere conexión a internet. Puedes usar Node.js por stdio, el adaptador Python o el endpoint HTTP. No requiere cuenta ni clave de API.
 
 ## Instalación
 
@@ -11,26 +11,45 @@ git clone https://github.com/jdjimenez19/subvenciones-mcp.git
 cd subvenciones-mcp
 ```
 
-En Codex, registra el servidor desde ese directorio y abre una sesión nueva.
+### Node.js por stdio
+
+Con Node.js 22 o posterior, instala las dependencias desde el lockfile. El proceso ejecuta las cinco herramientas en tu equipo y consulta la API pública y los documentos de la BDNS directamente. Puedes trabajar desde cualquier directorio y prescindir de Python, uv y del endpoint MCP remoto.
 
 ```sh
-codex mcp add subvenciones -- "$(command -v uv)" run --script "$PWD/mcp_subvenciones.py"
+npm ci
+npm start --silent
 ```
 
-En una versión de OpenClaw con soporte MCP nativo, añade esta entrada a la sección existente de servidores MCP. Conserva los demás servidores y sustituye las dos rutas por las de tu instalación. El proceso que ejecuta OpenClaw necesita acceso a ambas rutas.
+El servidor espera mensajes MCP en stdin. stdout queda reservado para las respuestas del protocolo y stderr recibe los diagnósticos. Para conectar un cliente, deja que éste inicie su propio proceso. En Codex, ejecuta desde el directorio del repositorio y abre una sesión nueva:
+
+```sh
+codex mcp add subvenciones-node -- "$(command -v node)" "$PWD/stdio.mjs"
+```
+
+En OpenClaw con soporte MCP stdio, incorpora esta entrada a `mcp.servers`. Usa las rutas absolutas que devuelven `command -v node` y `pwd` en la máquina del Gateway. El usuario del Gateway debe poder ejecutar Node y leer la instalación, incluido `node_modules`.
 
 ```json
 {
   "mcp": {
     "servers": {
-      "subvenciones": {
-        "command": "/ruta/a/uv",
-        "args": ["run", "--script", "/ruta/a/subvenciones-mcp/mcp_subvenciones.py"]
+      "subvenciones-node": {
+        "command": "/ruta/a/node",
+        "args": ["/ruta/a/subvenciones-mcp/stdio.mjs"]
       }
     }
   }
 }
 ```
+
+### Python por stdio
+
+El adaptador Python reenvía las llamadas al endpoint MCP público. Si prefieres esta modalidad, instala [uv](https://docs.astral.sh/uv/) y registra el servidor existente en Codex:
+
+```sh
+codex mcp add subvenciones -- "$(command -v uv)" run --script "$PWD/mcp_subvenciones.py"
+```
+
+En OpenClaw usa la misma estructura JSON con `command` apuntando a uv y `args` igual a `["run", "--script", "/ruta/a/subvenciones-mcp/mcp_subvenciones.py"]`.
 
 ### Actualizar una instalación existente
 
@@ -50,7 +69,7 @@ Si prefieres HTTP directo, en una instalación sin ese nombre registrado:
 codex mcp add subvenciones --url https://www.accountingspain.com/subvenciones/mcp
 ```
 
-En OpenClaw comprueba las rutas absolutas del script y de uv. En Codex Cloud y Cloudflare Workers Builds, si están vinculados a GitHub, comprueba el acceso al repositorio personal antes de cambiar la configuración. El dominio público no cambia con el traslado.
+En OpenClaw comprueba las rutas absolutas del script y del ejecutable seleccionado. En Codex Cloud y Cloudflare Workers Builds, si están vinculados a GitHub, comprueba el acceso al repositorio personal antes de cambiar la configuración. El dominio público no cambia con el traslado.
 
 ## Consultas
 
@@ -74,7 +93,21 @@ El ejemplo busca convocatorias locales en Murcia. El territorio vacío consulta 
 
 Los filtros y la consulta de búsqueda se transmiten a la API de Accounting Spain para consultar el registro público. Evita incluir datos privados. La disponibilidad depende de esa API y de la BDNS. La licencia MIT cubre el código del proyecto. La reutilización de los datos se rige por las [condiciones de la BDNS](https://www.infosubvenciones.es/bdnstrans/GE/es/avisolegal).
 
-## Prueba en directo
+## Pruebas
+
+Para ejecutar las pruebas locales de Node y de interpretación de plazos:
+
+```sh
+npm test
+```
+
+Las pruebas en directo requieren acceso a las fuentes públicas. La comparación de los tres transportes requiere también Node y el cliente MCP de Python:
+
+```sh
+uv run --with mcp==1.27.1 prueba_equivalencia.py
+```
+
+Para probar el adaptador Python:
 
 ```sh
 uv run --with mcp==1.27.1 prueba.py
