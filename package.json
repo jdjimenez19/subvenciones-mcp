@@ -9,6 +9,8 @@
   },
   "private": true,
   "scripts": {
+    "test": "node --test prueba-plazos.mjs prueba_stdio.mjs",
+    "start": "node stdio.mjs",
     "build": "esbuild worker.mjs --bundle --platform=browser --conditions=worker --external:node:* --format=esm --minify --outfile=dist/worker.mjs"
   }
 }
