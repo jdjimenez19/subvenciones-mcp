@@ -7,7 +7,7 @@ Servidor MCP de solo lectura para consultar convocatorias de subvenciones de Esp
 Clona este repositorio y entra en su directorio.
 
 ```sh
-git clone https://github.com/accountingspain/subvenciones-mcp.git
+git clone https://github.com/jdjimenez19/subvenciones-mcp.git
 cd subvenciones-mcp
 ```
 
@@ -31,6 +31,26 @@ En una versión de OpenClaw con soporte MCP nativo, añade esta entrada a la sec
   }
 }
 ```
+
+### Actualizar una instalación existente
+
+Desde el directorio del repositorio:
+
+```sh
+git remote -v
+git remote set-url origin https://github.com/jdjimenez19/subvenciones-mcp.git
+git ls-remote origin HEAD
+```
+
+Si conservas la ruta local, no necesitas registrar de nuevo el adaptador stdio.
+En Codex puedes comprobarlo con `codex mcp list` y `codex mcp get subvenciones`.
+Si prefieres HTTP directo, en una instalación sin ese nombre registrado:
+
+```sh
+codex mcp add subvenciones --url https://www.accountingspain.com/subvenciones/mcp
+```
+
+En OpenClaw comprueba las rutas absolutas del script y de uv. En Codex Cloud y Cloudflare Workers Builds, si están vinculados a GitHub, comprueba el acceso al repositorio personal antes de cambiar la configuración. El dominio público no cambia con el traslado.
 
 ## Consultas
 
@@ -58,6 +78,12 @@ Los filtros y la consulta de búsqueda se transmiten a la API de Accounting Spai
 
 ```sh
 uv run --with mcp==1.27.1 prueba.py
+```
+
+Para comprobar únicamente el transporte HTTP remoto y una búsqueda en Canarias:
+
+```sh
+uv run --with mcp==1.27.1 prueba_http.py
 ```
 
 ## Conexión remota
