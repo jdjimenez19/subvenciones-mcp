@@ -7,7 +7,7 @@ from mcp.client.streamable_http import streamable_http_client
 
 URL = "https://www.accountingspain.com/subvenciones/mcp"
 EXPECTED = {"buscar_subvenciones", "consultar_convocatoria", "evaluar_encaje",
-            "preparar_solicitud", "detectar_novedades"}
+            "preparar_solicitud", "detectar_novedades", "verificar_plazos", "buscar_oportunidades"}
 
 
 async def main():
@@ -23,7 +23,7 @@ async def main():
             assert not response.isError, response.content
             data = json.loads(response.content[0].text)
             assert isinstance(data["content"], list)
-            print("HTTP correcto: cinco herramientas; búsqueda Canarias válida.")
+            print("HTTP correcto: siete herramientas; búsqueda Canarias válida.")
 
 
 if __name__ == "__main__":

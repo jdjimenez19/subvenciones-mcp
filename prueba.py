@@ -14,7 +14,7 @@ async def comprobar():
     async with stdio_client(params) as (reader, writer), ClientSession(reader, writer) as session:
         await session.initialize()
         nombres = {tool.name for tool in (await session.list_tools()).tools}
-        assert nombres == {"buscar_subvenciones", "consultar_convocatoria", "evaluar_encaje", "preparar_solicitud", "detectar_novedades"}
+        assert nombres == {"buscar_subvenciones", "consultar_convocatoria", "evaluar_encaje", "preparar_solicitud", "detectar_novedades", "verificar_plazos", "buscar_oportunidades"}
         resultado = await session.call_tool("buscar_subvenciones", {"territorio": "ES62", "administracion": "LOCAL"})
         assert not resultado.isError, resultado.content
         filas = json.loads(resultado.content[0].text)["content"]
@@ -39,7 +39,7 @@ async def comprobar():
         assert primera["primera_revision"] and primera["revision"]["fichas"]
         segunda = await llamar("detectar_novedades", {"busqueda":busqueda,"anterior":primera["revision"]})
         assert not segunda["primera_revision"]
-        print("Cinco herramientas verificadas; ficha", codigo, "y", len(solicitud["evidencias"]), "citas del PDF.")
+        print("Siete herramientas verificadas; ficha", codigo, "y", len(solicitud["evidencias"]), "citas del PDF.")
 
 
 

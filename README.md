@@ -13,7 +13,7 @@ cd subvenciones-mcp
 
 ### Node.js por stdio
 
-Con Node.js 22 o posterior, instala las dependencias desde el lockfile. El proceso ejecuta las cinco herramientas en tu equipo y consulta la API pública y los documentos de la BDNS directamente. Puedes trabajar desde cualquier directorio y prescindir de Python, uv y del endpoint MCP remoto.
+Con Node.js 22 o posterior, instala las dependencias desde el lockfile. El proceso ejecuta las siete herramientas en tu equipo y consulta la API pública y los documentos de la BDNS directamente. Puedes trabajar desde cualquier directorio y prescindir de Python, uv y del endpoint MCP remoto.
 
 ```sh
 npm ci
@@ -80,6 +80,16 @@ En OpenClaw comprueba las rutas absolutas del script y del ejecutable selecciona
 | `evaluar_encaje` | `{"codigo_bdns":"945384","perfil":{"actividad":"Actividades deportivas","proyecto":"Escuela deportiva"}}` |
 | `preparar_solicitud` | `{"codigo_bdns":"945404"}` |
 | `detectar_novedades` | `{"busqueda":{"territorio":"ES70","texto":"deporte"}}` |
+| `verificar_plazos` | `{"codigo_bdns":"909747"}` |
+| `buscar_oportunidades` | `{"territorio":"ES70","texto":"Certifícate","max_paginas":3}` |
+
+### Plazos y cobertura en la versión 1.2
+
+`verificar_plazos` conserva la ficha de la BDNS y distingue periodos de presentación, condiciones, zona horaria, fecha ordinaria y admisión penalizada. Comprueba los trámites enlazados de la sede de Canarias que identifica de manera inequívoca y reconoce plazos absolutos con hora peninsular en extractos enlazados del BOE. Para 909747, 909748, 902259 y 941865 comprueba también la identidad en el BOC. La regla de penalización de 932993 continúa limitada a la ficha contrastada. Una fecha `informado_bdns` procede del registro. Si las fuentes no permiten resolver el plazo se indica `por_verificar`. No se interpretan automáticamente todas las bases, ampliaciones ni calendarios de festivos. La fecha de un periodo no acredita el encaje del contrato ni el crédito disponible.
+
+`buscar_oportunidades` devuelve `content`, `revisar`, `excluidas` y `cobertura`. El valor predeterminado de `plazo` es `abierto`. También admite `7`, `30`, `futuro` o texto vacío para todos los plazos. Los motivos de exclusión son heurísticos y no excluyen por defecto toda concesión directa. La búsqueda continúa por páginas vacías y deduplica por código dentro de cada llamada. Por defecto solicita hasta 3 páginas, configurable entre 1 y 10. Se detiene antes si consume el presupuesto de 44 peticiones o 42 segundos. Los fallos temporales admiten un reintento corto.
+
+Para revisar más páginas, repetir los mismos filtros pasando `cobertura.siguiente_pagina` como `pagina` hasta que sea nula. Reintentar por separado las páginas de `paginas_con_error` con `max_paginas: 1`. Al concatenar llamadas, deduplicar por código BDNS. `completa` solo indica que esa llamada recorrió el listado desde cero sin errores. Revisar además `revisar`. Las fichas con periodo desconocido pueden incluir ejercicios anteriores. Una búsqueda territorial no incluye automáticamente las convocatorias de ámbito nacional.
 
 ### Filtros y seguimiento
 

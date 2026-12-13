@@ -67,8 +67,8 @@ test('Node stdio emite JSON-RPC y sobrevive a fallos de la fuente', { timeout: 1
 
   const { tools } = await request('tools/list', {});
   assert.deepEqual(tools.map((tool) => tool.name).sort(), [
-    'buscar_subvenciones', 'consultar_convocatoria', 'detectar_novedades',
-    'evaluar_encaje', 'preparar_solicitud',
+    'buscar_oportunidades', 'buscar_subvenciones', 'consultar_convocatoria', 'detectar_novedades',
+    'evaluar_encaje', 'preparar_solicitud', 'verificar_plazos',
   ]);
   assert.ok(tools.every((tool) => tool.annotations.readOnlyHint));
 
