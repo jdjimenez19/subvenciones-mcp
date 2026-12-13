@@ -1,4 +1,4 @@
-"""Compara las cinco herramientas del MCP público con ambos adaptadores stdio."""
+"""Compara las siete herramientas del MCP público con ambos adaptadores stdio."""
 
 import asyncio
 import json
@@ -19,6 +19,8 @@ CASOS = {
         "texto": "convocatoria subvenciones entidades deportivas 2026",
     },
     "consultar_convocatoria": {"codigo_bdns": "945404"},
+    "verificar_plazos": {"codigo_bdns": "909747"},
+    "buscar_oportunidades": {"territorio": "ES70", "texto": "Certifícate", "max_paginas": 1},
     "evaluar_encaje": {
         "codigo_bdns": "945384",
         "perfil": {"actividad": "Actividades deportivas", "proyecto": "Escuela deportiva"},
@@ -76,8 +78,16 @@ async def comprobar():
                 filas = comparar(nombre, [[(fila["numeroConvocatoria"], fila["fuente"])
                                              for fila in datos["content"]] for datos in resultados])
                 assert filas, "La búsqueda en Canarias no devolvió resultados"
+            elif nombre == "buscar_oportunidades":
+                for resultado in resultados:
+                    assert resultado["cobertura"]["paginas"] == [0]
+                    assert not resultado["cobertura"]["errores"], resultado["cobertura"]
+                comparar(nombre, [[(row["numeroConvocatoria"], row["plazo"]["estado"])
+                                   for row in r["content"]] for r in resultados])
             else:
                 datos = comparar(nombre, resultados)
+                if nombre == "verificar_plazos":
+                    assert datos["codigo_bdns"] == argumentos["codigo_bdns"] and datos["plazo"]["fuente"]
                 if nombre == "consultar_convocatoria":
                     assert str(datos["codigoBDNS"]) == argumentos["codigo_bdns"]
                 elif nombre == "evaluar_encaje":
@@ -100,7 +110,7 @@ async def comprobar():
         siguiente = comparar("detectar_novedades (comparación)", list(map(sin_fecha, nuevas)))
         assert not siguiente["primera_revision"]
 
-    print("Cinco herramientas equivalentes en HTTP, Python stdio y Node stdio.")
+    print("Siete herramientas equivalentes en HTTP, Python stdio y Node stdio.")
 
 
 if __name__ == "__main__":
